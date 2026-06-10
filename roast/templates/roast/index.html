@@ -1,0 +1,684 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+  <meta charset="UTF-8">
+  <title>🎭 TheraRoast AI </title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Malayalam:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg: #fdf6ee;
+      --bg2: #fff8f2;
+      --surface: #ffffff;
+      --surface2: #fef3e8;
+      --accent: #e63b2e;
+      --accent-dark: #c42d22;
+      --accent2: #f07a1a;
+      --accent3: #f5c842;
+      --accent-soft: #fff0ec;
+      --text: #1a0f0a;
+      --text-2: #4a2e24;
+      --text-muted: #9a7060;
+      --border: #ead5c4;
+      --border-soft: #f0e0d0;
+      --shadow: rgba(180, 80, 40, 0.10);
+      --shadow-deep: rgba(180, 80, 40, 0.18);
+      --glow: rgba(230, 59, 46, 0.12);
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", "Noto Sans Malayalam", sans-serif;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* subtle grain */
+    body::after {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.025'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 999;
+    }
+
+    /* top decorative stripe */
+    body::before {
+      content: '';
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--accent3), var(--accent2), var(--accent));
+      z-index: 100;
+    }
+
+    .wrapper {
+      position: relative;
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 28px 16px 70px;
+    }
+
+    /* ═══ HEADER ═══ */
+    .header {
+      text-align: center;
+      padding: 36px 0 30px;
+    }
+
+    .header-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--accent-soft);
+      border: 1.5px solid #f5c4b8;
+      color: var(--accent);
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 5px 14px;
+      border-radius: 100px;
+      margin-bottom: 18px;
+    }
+
+    .header-title {
+      font-size: clamp(28px, 8vw, 44px);
+      font-weight: 800;
+      line-height: 1.1;
+      color: var(--text);
+      letter-spacing: -1px;
+    }
+
+    .header-title .highlight {
+      color: var(--accent);
+      position: relative;
+      display: inline-block;
+    }
+
+    .header-title .highlight::after {
+      content: '';
+      position: absolute;
+      bottom: 2px; left: 0; right: 0;
+      height: 3px;
+      background: var(--accent3);
+      border-radius: 2px;
+      opacity: 0.7;
+    }
+
+    .header-sub {
+      margin-top: 12px;
+      font-size: clamp(12px, 3.5vw, 14px);
+      color: var(--text-muted);
+      line-height: 1.7;
+      font-family: "Noto Sans Malayalam", sans-serif;
+    }
+
+    .header-sub strong {
+      color: var(--accent2);
+      font-weight: 700;
+    }
+
+    .header-dots {
+      display: flex;
+      justify-content: center;
+      gap: 5px;
+      margin-top: 20px;
+    }
+
+    .header-dots span {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+    .header-dots span:nth-child(2) { background: var(--accent2); }
+    .header-dots span:nth-child(3) { background: var(--accent); }
+
+    /* ═══ STATS ═══ */
+    .stats-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 22px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 100px;
+      padding: 6px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      box-shadow: 0 2px 8px var(--shadow);
+    }
+
+    .stat-pill span { color: var(--accent2); }
+
+    /* ═══ FORM CARD ═══ */
+    .form-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 24px;
+      padding: 26px 22px;
+      box-shadow: 0 4px 24px var(--shadow), 0 1px 0 #fff inset;
+      position: relative;
+    }
+
+    .form-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 24px; right: 24px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--border), transparent);
+    }
+
+    .field-group { margin-bottom: 18px; }
+
+    .field-label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.8px;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .field-label .ml-hint {
+      font-style: normal;
+      font-family: "Noto Sans Malayalam", sans-serif;
+      font-weight: 600;
+      color: var(--accent2);
+      text-transform: none;
+      letter-spacing: 0;
+      font-size: 12px;
+    }
+
+    .input-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--surface2);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      color: var(--text);
+      font-family: "Plus Jakarta Sans", sans-serif;
+      font-size: 15px;
+      padding: 12px 14px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    input[type="text"]::placeholder,
+    textarea::placeholder {
+      color: var(--text-muted);
+      font-family: "Noto Sans Malayalam", sans-serif;
+      font-size: 13px;
+      opacity: 0.7;
+    }
+
+    input[type="text"]:focus,
+    select:focus,
+    textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--glow);
+      background: #fff;
+    }
+
+    select {
+      cursor: pointer;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='7' viewBox='0 0 12 7'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%239a7060' stroke-width='1.5' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 13px center;
+      background-size: 12px;
+      padding-right: 36px;
+    }
+
+    select option { background: #fff; color: var(--text); }
+
+    textarea {
+      resize: vertical;
+      min-height: 108px;
+      line-height: 1.65;
+    }
+
+    /* ═══ BUTTON ═══ */
+    .btn-submit {
+      width: 100%;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 16px;
+      padding: 16px 20px;
+      font-size: clamp(15px, 4vw, 17px);
+      font-weight: 800;
+      cursor: pointer;
+      letter-spacing: 0.2px;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.15s, box-shadow 0.2s, background 0.2s;
+      box-shadow: 0 4px 18px rgba(230,59,46,0.30), 0 1px 0 rgba(255,255,255,0.15) inset;
+      margin-top: 4px;
+      font-family: "Plus Jakarta Sans", sans-serif;
+    }
+
+    .btn-submit::before {
+      content: '';
+      position: absolute;
+      top: 0; left: -100%;
+      width: 60%; height: 100%;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.15), transparent);
+      transform: skewX(-20deg);
+      transition: left 0.5s;
+    }
+
+    .btn-submit:hover:not(:disabled)::before { left: 150%; }
+
+    .btn-submit:hover:not(:disabled) {
+      background: var(--accent-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 26px rgba(230,59,46,0.38);
+    }
+
+    .btn-submit:active:not(:disabled) { transform: translateY(0); }
+    .btn-submit:disabled { opacity: 0.65; cursor: not-allowed; }
+
+    .btn-text { transition: opacity 0.2s; display: block; }
+    .btn-loader {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .btn-submit.loading .btn-text { opacity: 0; }
+    .btn-submit.loading .btn-loader { opacity: 1; }
+
+    .dot {
+      width: 8px; height: 8px;
+      background: white;
+      border-radius: 50%;
+      animation: boing 0.65s infinite alternate ease-in-out;
+    }
+    .dot:nth-child(2) { animation-delay: 0.13s; }
+    .dot:nth-child(3) { animation-delay: 0.26s; }
+
+    @keyframes boing {
+      from { transform: translateY(0) scale(1); opacity: 0.6; }
+      to   { transform: translateY(-7px) scale(1.1); opacity: 1; }
+    }
+
+    /* ═══ OUTPUT ═══ */
+    .output-wrap {
+      display: none;
+      margin-top: 22px;
+      animation: riseUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) both;
+    }
+
+    @keyframes riseUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .output-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
+    }
+
+    .output-label {
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 1.2px;
+      text-transform: uppercase;
+      color: var(--accent);
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .output-label::before {
+      content: '';
+      display: inline-block;
+      width: 6px; height: 6px;
+      background: var(--accent);
+      border-radius: 50%;
+      animation: pulse 1.5s ease infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(0.7); }
+    }
+
+    .copy-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      color: var(--text-muted);
+      border-radius: 10px;
+      padding: 5px 13px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: "Plus Jakarta Sans", sans-serif;
+      box-shadow: 0 1px 4px var(--shadow);
+    }
+
+    .copy-btn:hover { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+    .copy-btn.copied { border-color: #16a34a; color: #16a34a; background: #f0fdf4; }
+
+    .output-box {
+      background: var(--surface);
+      border: 1.5px solid var(--border-soft);
+      border-radius: 22px;
+      padding: 24px 20px;
+      box-shadow: 0 4px 24px var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .output-box::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, var(--accent3), var(--accent2), var(--accent));
+    }
+
+    /* decorative corner */
+    .output-box::after {
+      content: '🎭';
+      position: absolute;
+      top: 14px; right: 16px;
+      font-size: 18px;
+      opacity: 0.12;
+    }
+
+    #responseText {
+      font-family: "Noto Sans Malayalam", "Plus Jakarta Sans", sans-serif;
+      font-size: clamp(13px, 3.5vw, 15px);
+      line-height: 1.9;
+      color: var(--text-2);
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    #responseText strong, #responseText b {
+      color: var(--accent);
+      font-weight: 800;
+    }
+
+    .error-text { color: var(--accent); font-weight: 700; }
+
+    /* loading state inside output */
+    .loading-state {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 28px 0;
+      gap: 12px;
+    }
+
+    .loading-emoji {
+      font-size: 40px;
+      animation: wobble 0.8s ease infinite alternate;
+    }
+
+    @keyframes wobble {
+      from { transform: rotate(-8deg) scale(0.95); }
+      to   { transform: rotate(8deg) scale(1.05); }
+    }
+
+    .loading-text {
+      font-family: "Noto Sans Malayalam", sans-serif;
+      font-size: 14px;
+      color: var(--text-muted);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .loading-bar-wrap {
+      width: 120px;
+      height: 4px;
+      background: var(--border-soft);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .loading-bar-fill {
+      height: 100%;
+      width: 40%;
+      background: linear-gradient(90deg, var(--accent), var(--accent2));
+      border-radius: 10px;
+      animation: shimmy 1s ease infinite;
+    }
+
+    @keyframes shimmy {
+      0%   { transform: translateX(-200%); }
+      100% { transform: translateX(350%); }
+    }
+
+    /* ═══ FOOTER ═══ */
+    .footer {
+      text-align: center;
+      margin-top: 34px;
+      font-size: 11px;
+      color: var(--text-muted);
+      letter-spacing: 0.3px;
+    }
+
+    .footer a { color: var(--accent2); text-decoration: none; }
+
+    /* ═══ SHAKE ANIMATION ═══ */
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-5px); }
+      40% { transform: translateX(5px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+
+    .shake { animation: shake 0.4s ease; }
+
+    /* ═══ RESPONSIVE ═══ */
+    @media (max-width: 380px) {
+      .wrapper { padding: 20px 12px 55px; }
+      .input-row { grid-template-columns: 1fr; }
+      .form-card { padding: 20px 16px; }
+      .stats-bar { gap: 6px; }
+    }
+
+    @media (min-width: 601px) {
+      .wrapper { padding: 48px 20px 80px; }
+      .form-card { padding: 34px 30px; }
+    }
+  </style>
+</head>
+
+<body>
+<div class="wrapper">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-badge">🎭 Official Roast Zone</div>
+    <h1 class="header-title">
+      TheraRoast <span class="highlight"> AI</span>
+    </h1>
+    <p class="header-sub">
+      
+ Emotional Support? Athokke Pinne. Roast First 😭<br>
+      Heartbreak · Exam Fear · Overthinking · Fake Friends<br>
+      <strong>Roast First · Heal Later</strong>
+    </p>
+    <div class="header-dots">
+      <span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-bar">
+    <div class="stat-pill">🔥 <span>100%</span> Savage</div>
+    <div class="stat-pill">💀 <span>Zero</span> Filter</div>
+    <div class="stat-pill">✨ <span>Free</span> Therapy</div>
+  </div>
+
+  <!-- FORM -->
+  <div class="form-card">
+
+    <div class="input-row">
+      <div class="field-group">
+        <label class="field-label"> പേരു parayeda… 😒 <span class="ml-hint">— പേര്?</span></label>
+        <input type="text" id="userName" placeholder="നിന്റെ പേര്..." autocomplete="off" />
+      </div>
+      <div class="field-group">
+        <label class="field-label"> Vibe <span class="ml-hint">— ആര്?</span></label>
+        <select id="gender">
+          <option value="female"> Female
+          </option>
+          <option value="male"> Male </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <label class="field-label"> Problem <span class="ml-hint">— എന്തു പറ്റി?</span></label>
+      <textarea id="problem" placeholder="നിന്റെ full drama ഇവിടെ dump ചെയ്യ്... heartbreak, exam fail, fake friends, overthinking — whatever it is 😭"></textarea>
+    </div>
+
+    <button class="btn-submit" id="submitBtn" onclick="getCounselling()">
+      <span class="btn-text">🔥 Therapy Tharatte — Roast Me!</span>
+      <span class="btn-loader">
+        <span class="dot"></span>
+        <span class="dot"></span>
+        <span class="dot"></span>
+      </span>
+    </button>
+
+  </div>
+
+  <!-- OUTPUT -->
+  <div class="output-wrap" id="outputWrap">
+    <div class="output-header">
+      <span class="output-label">AI Counselling Result</span>
+      <button class="copy-btn" id="copyBtn" onclick="copyText()">Copy 📋</button>
+    </div>
+    <div class="output-box">
+      <div id="responseText"></div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <div class="footer">
+    TheraRoast AI ™ · Not real therapy 😂 · Made with 🔥 in Kerala
+  </div>
+
+</div>
+
+<script>
+async function getCounselling() {
+  const name = document.getElementById("userName").value.trim();
+  const gender = document.getElementById("gender").value;
+  const problem = document.getElementById("problem").value.trim();
+  const btn = document.getElementById("submitBtn");
+  const outputWrap = document.getElementById("outputWrap");
+  const responseText = document.getElementById("responseText");
+  const copyBtn = document.getElementById("copyBtn");
+
+  if (!name || !problem) {
+    const nameEl = document.getElementById("userName");
+    const probEl = document.getElementById("problem");
+    if (!name) { nameEl.style.borderColor = "var(--accent)"; nameEl.classList.add("shake"); setTimeout(() => nameEl.classList.remove("shake"), 500); }
+    if (!problem) { probEl.style.borderColor = "var(--accent)"; probEl.classList.add("shake"); setTimeout(() => probEl.classList.remove("shake"), 500); }
+    setTimeout(() => { nameEl.style.borderColor = ""; probEl.style.borderColor = ""; }, 1800);
+    return;
+  }
+
+  btn.classList.add("loading");
+  btn.disabled = true;
+  copyBtn.classList.remove("copied");
+  copyBtn.textContent = "Copy 📋";
+
+  outputWrap.style.display = "block";
+  responseText.innerHTML = `
+    <div class="loading-state">
+      <div class="loading-emoji">🔥</div>
+      <div class="loading-text">AI roasting in progress... 💀<br>ഒരു second wait ചെയ്യ്</div>
+      <div class="loading-bar-wrap"><div class="loading-bar-fill"></div></div>
+    </div>`;
+
+  setTimeout(() => outputWrap.scrollIntoView({ behavior: "smooth", block: "start" }), 120);
+
+  try {
+    const res = await fetch("/api/roast", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ name, gender, problem })
+    });
+
+    const data = await res.json();
+
+    if (data.error) {
+      responseText.innerHTML = `<span class="error-text">❌ Error: ${data.error}</span>`;
+    } else if (data.response) {
+      const formatted = data.response.replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');
+      responseText.innerHTML = formatted;
+    } else {
+      responseText.innerHTML = `<span class="error-text">❌ No response. Check server terminal.</span>`;
+    }
+
+  } catch (e) {
+    responseText.innerHTML = `<span class="error-text">❌ Server-ലേക്ക് connect ആകുന്നില്ല: ${e.message}</span>`;
+  }
+
+  btn.classList.remove("loading");
+  btn.disabled = false;
+}
+
+function copyText() {
+  const text = document.getElementById("responseText").innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const btn = document.getElementById("copyBtn");
+    btn.textContent = "✅ Copied!";
+    btn.classList.add("copied");
+    setTimeout(() => { btn.textContent = "Copy 📋"; btn.classList.remove("copied"); }, 2000);
+  });
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+  document.getElementById("userName").addEventListener("keydown", (e) => {
+    if (e.key === "Enter") document.getElementById("problem").focus();
+  });
+  document.getElementById("problem").addEventListener("keydown", (e) => {
+    if (e.key === "Enter" && e.ctrlKey) getCounselling();
+  });
+});
+</script>
+
+</body>
+</html>
