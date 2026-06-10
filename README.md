@@ -40,47 +40,13 @@ Frontend sends request to Django backend.
 Backend generates a dynamic prompt.
 Gemini API processes the prompt.
 AI-generated roast response is returned and displayed to the user.
-Project Structure
-TheraRoast-AI/
-│── drama_bureau/
-│── roast/
-│   │── templates/
-│   │── static/
-│   │── views.py
-│   │── urls.py
-│── manage.py
-│── requirements.txt
-Installation
-Clone Repository
-git clone <repository-link>
-cd theraroast-ai
-Create Virtual Environment
-python -m venv venv
-Activate Environment
-
-Windows
-
-venv\Scripts\activate
-Install Dependencies
-pip install -r requirements.txt
-Configure API Key
-
-In settings.py:
-
-GEMINI_API_KEY = "your_api_key"
-Run Project
-python manage.py runserver
 
 Open:
-
 http://127.0.0.1:8000/
+
 Future Improvements
 Voice-based interaction
 Multiple roast modes
 Emotion-based responses
 Mood detection
 Multilingual support
-Author
-
-Archana
-B.Tech Computer Science Engineering
